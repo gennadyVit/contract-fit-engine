@@ -445,7 +445,10 @@ if st.session_state.page == "opportunities":
 
     # ── Hero (full before chat starts, compact after) ─────────────────────────
     if not st.session_state.chat_messages:
-        active_count = f"{count_active_opportunities():,}"
+        try:
+            active_count = f"{count_active_opportunities():,}"
+        except Exception:
+            active_count = "1,300+"
         st.markdown(f"""
         <div style="display:flex;justify-content:space-between;align-items:center;
                     padding:14px 0;margin-bottom:16px;">
@@ -599,7 +602,8 @@ if st.session_state.page == "opportunities":
             if scoring_results:
                 st.session_state.chat_results = scoring_results
         except Exception as e:
-            st.session_state.chat_messages.append({"role": "assistant", "content": f"Agent error: {e}"})
+            import traceback
+            st.session_state.chat_messages.append({"role": "assistant", "content": f"Error: {e}\n\n```\n{traceback.format_exc()}\n```"})
         st.rerun()
 
 
