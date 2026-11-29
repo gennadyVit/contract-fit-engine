@@ -330,6 +330,7 @@ def score_custom_profile(profile: dict) -> pd.DataFrame:
         FROM GOVCONTRACT.AGENTS.AGENT_DECISIONS d
         LEFT JOIN GOVCONTRACT.MARTS.MART_OPPORTUNITY_FEATURES m ON m.NOTICE_ID = d.NOTICE_ID
         LEFT JOIN GOVCONTRACT.RAW.STG_SAM_OPPORTUNITIES o ON o.NOTICE_ID = d.NOTICE_ID
+        WHERE d.RESPONSE_DEADLINE >= CURRENT_DATE
     """)
     rows = cursor.fetchall()
     cols = [c[0] for c in cursor.description]
