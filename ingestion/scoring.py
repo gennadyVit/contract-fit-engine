@@ -279,7 +279,7 @@ def main():
             QUALIFY ROW_NUMBER() OVER (PARTITION BY NOTICE_ID ORDER BY LOADED_AT DESC) = 1
         ) o ON o.NOTICE_ID = d.NOTICE_ID
         WHERE d.RESPONSE_DEADLINE >= CURRENT_DATE
-          AND d.POSTED_DATE >= DATEADD('day', -30, CURRENT_DATE)
+          AND d.POSTED_DATE >= DATEADD('day', -7, CURRENT_DATE)
     """)
     cols = [c[0] for c in cursor.description]
 
