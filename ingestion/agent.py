@@ -147,6 +147,7 @@ def run_score_opportunities(args: dict) -> dict:
         LEFT JOIN GOVCONTRACT.MARTS.MART_OPPORTUNITY_FEATURES m ON m.NOTICE_ID = d.NOTICE_ID
         LEFT JOIN GOVCONTRACT.RAW.STG_SAM_OPPORTUNITIES o ON o.NOTICE_ID = d.NOTICE_ID
         WHERE d.RESPONSE_DEADLINE >= CURRENT_DATE
+          AND d.POSTED_DATE >= DATEADD('day', -30, CURRENT_DATE)
     """)
     rows = cursor.fetchall()
     cols = [c[0] for c in cursor.description]

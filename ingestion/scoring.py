@@ -248,7 +248,18 @@ def main():
     cursor = conn.cursor()
     cursor.execute("USE WAREHOUSE COMPUTE_WH")
 
-    print("Loading opportunities...")
+    import uuid
+    import json as _json
+    run_id = str(uuid.uuid4())[:8]
+    BATCH = 500
+
+    cursor.execute("""
+        CREATE TEMPORARY TABLE TMP_SCORES (
+            FIT_SCORE FLOAT, DECISION VARCHAR, AGENT_RUN_ID VARCHAR, NOTICE_ID VARCHAR
+        )
+    """)
+
+    # Stream rows in batches to avoid loading all embeddings into RAM at once
     cursor.execute("""
         SELECT
             d.NOTICE_ID,
@@ -262,53 +273,54 @@ def main():
             o.DESCRIPTION
         FROM GOVCONTRACT.AGENTS.AGENT_DECISIONS d
         LEFT JOIN GOVCONTRACT.MARTS.MART_OPPORTUNITY_FEATURES m ON m.NOTICE_ID = d.NOTICE_ID
-        -- RAW keeps every weekly load, so take the latest row per notice to avoid duplicates
         LEFT JOIN (
             SELECT NOTICE_ID, DESCRIPTION
             FROM GOVCONTRACT.RAW.STG_SAM_OPPORTUNITIES
             QUALIFY ROW_NUMBER() OVER (PARTITION BY NOTICE_ID ORDER BY LOADED_AT DESC) = 1
         ) o ON o.NOTICE_ID = d.NOTICE_ID
+        WHERE d.RESPONSE_DEADLINE >= CURRENT_DATE
+          AND d.POSTED_DATE >= DATEADD('day', -30, CURRENT_DATE)
     """)
-    rows = cursor.fetchall()
     cols = [c[0] for c in cursor.description]
-    print(f"Scoring {len(rows)} opportunities...")
 
-    updates = []
-    import uuid
-    run_id = str(uuid.uuid4())[:8]
+    total = pursue = watch = nobid = 0
+    write_cursor = conn.cursor()
 
-    for row in rows:
-        opp = dict(zip(cols, row))
-        emb = opp.get("EMBEDDING")
-        if isinstance(emb, str):
-            import json as _json
-            emb = _json.loads(emb)
-        opp["embedding"] = emb
-        opp["naics_code"] = opp.get("NAICS_CODE")
-        opp["agency"] = opp.get("AGENCY_NAME")
-        opp["set_aside"] = opp.get("SET_ASIDE")
-        opp["win_rate"] = float(opp["NAICS_SB_WIN_RATE_PCT"]) if opp.get("NAICS_SB_WIN_RATE_PCT") is not None else None
-        opp["median_award"] = float(opp["NAICS_MEDIAN_AWARD_AMOUNT"]) if opp.get("NAICS_MEDIAN_AWARD_AMOUNT") is not None else None
-        opp["title"] = opp.get("TITLE")
-        opp["description"] = opp.get("DESCRIPTION")
+    while True:
+        batch_rows = cursor.fetchmany(BATCH)
+        if not batch_rows:
+            break
 
-        score, decision = compute_fit_score(opp, profile, profile_embedding)
-        updates.append((score, decision, run_id, opp["NOTICE_ID"]))
+        batch_updates = []
+        for row in batch_rows:
+            opp = dict(zip(cols, row))
+            emb = opp.get("EMBEDDING")
+            if isinstance(emb, str):
+                emb = _json.loads(emb)
+            opp["embedding"] = emb
+            opp["naics_code"] = opp.get("NAICS_CODE")
+            opp["agency"] = opp.get("AGENCY_NAME")
+            opp["set_aside"] = opp.get("SET_ASIDE")
+            opp["win_rate"] = float(opp["NAICS_SB_WIN_RATE_PCT"]) if opp.get("NAICS_SB_WIN_RATE_PCT") is not None else None
+            opp["median_award"] = float(opp["NAICS_MEDIAN_AWARD_AMOUNT"]) if opp.get("NAICS_MEDIAN_AWARD_AMOUNT") is not None else None
+            opp["title"] = opp.get("TITLE")
+            opp["description"] = opp.get("DESCRIPTION")
 
-    # executemany on an UPDATE runs one statement per row (~1s each, 80+ min for ~4,800
-    # rows). Stage scores in a temp table with multi-row INSERTs, then one UPDATE.
-    print(f"Writing scores to Snowflake...")
-    cursor.execute("""
-        CREATE TEMPORARY TABLE TMP_SCORES (
-            FIT_SCORE FLOAT, DECISION VARCHAR, AGENT_RUN_ID VARCHAR, NOTICE_ID VARCHAR
-        )
-    """)
-    for i in range(0, len(updates), 1000):
-        cursor.executemany(
+            score, decision = compute_fit_score(opp, profile, profile_embedding)
+            batch_updates.append((score, decision, run_id, opp["NOTICE_ID"]))
+
+        write_cursor.executemany(
             "INSERT INTO TMP_SCORES (FIT_SCORE, DECISION, AGENT_RUN_ID, NOTICE_ID) VALUES (%s, %s, %s, %s)",
-            updates[i:i + 1000],
+            batch_updates,
         )
-    cursor.execute("""
+        total += len(batch_updates)
+        pursue += sum(1 for _, d, _, _ in batch_updates if d == "PURSUE")
+        watch  += sum(1 for _, d, _, _ in batch_updates if d == "WATCH")
+        nobid  += sum(1 for _, d, _, _ in batch_updates if d == "NO_BID")
+        print(f"  Scored {total} so far...")
+
+    print(f"Writing scores to Snowflake...")
+    write_cursor.execute("""
         UPDATE GOVCONTRACT.AGENTS.AGENT_DECISIONS d
         SET FIT_SCORE = t.FIT_SCORE,
             DECISION = t.DECISION,
@@ -317,12 +329,8 @@ def main():
         FROM TMP_SCORES t
         WHERE d.NOTICE_ID = t.NOTICE_ID
     """)
-    print(f"Updated {cursor.rowcount} rows")
+    print(f"Updated {write_cursor.rowcount} rows")
     conn.commit()
-
-    pursue = sum(1 for _, d, _, _ in updates if d == "PURSUE")
-    watch  = sum(1 for _, d, _, _ in updates if d == "WATCH")
-    nobid  = sum(1 for _, d, _, _ in updates if d == "NO_BID")
     print(f"Done. PURSUE={pursue}, WATCH={watch}, NO_BID={nobid}")
     conn.close()
 
