@@ -485,9 +485,9 @@ if st.session_state.page == "opportunities":
         st.markdown("""
         <div style="display:flex;justify-content:space-between;align-items:center;
                     background:#0f172a;padding:16px 24px;border-radius:12px;margin-bottom:20px;">
-          <div onclick="window.location.href='/'" style="cursor:pointer;font-size:18px;font-weight:800;color:white;letter-spacing:-0.3px;">
+          <a href="?home=1" style="text-decoration:none;font-size:18px;font-weight:800;color:white;letter-spacing:-0.3px;">
             Contract<span style="color:#60a5fa;">Fit</span>
-          </div>
+          </a>
           <div style="font-size:13px;color:rgba(255,255,255,0.5);">Find contracts that fit your business</div>
         </div>
         """, unsafe_allow_html=True)
