@@ -269,6 +269,15 @@ if "chat_profile" not in st.session_state:
 if "chat_results" not in st.session_state:
     st.session_state.chat_results = None
 
+# Logo click sets ?home=1 — reset chat and clear the param
+if st.query_params.get("home"):
+    st.session_state.chat_messages = []
+    st.session_state.chat_profile = None
+    st.session_state.chat_results = None
+    st.session_state.page = "opportunities"
+    st.query_params.clear()
+    st.rerun()
+
 
 
 
@@ -405,35 +414,10 @@ def render_card(row):
 # ── Nav helper ────────────────────────────────────────────────────────────────
 def nav():
     st.markdown("""
-    <div onclick="document.querySelector('.st-key-home_reset button').click()" style="cursor:pointer;display:inline-block;margin-bottom:2px;">
+    <a href="?home=1" style="text-decoration:none;display:inline-block;margin-bottom:2px;">
       <div style="font-size:19px;font-weight:800;color:#1d4ed8;letter-spacing:-0.3px;">Contract<span style="color:#1d4ed8;">Fit</span></div>
       <div style="font-size:11px;color:#94a3b8;margin-top:2px;">AI-powered federal opportunity matching</div>
-    </div>
-    """, unsafe_allow_html=True)
-    if st.button("", key="home_reset"):
-        st.session_state.chat_messages = []
-        st.session_state.chat_profile = None
-        st.session_state.chat_results = None
-        st.session_state.page = "opportunities"
-        st.rerun()
-    st.markdown("""
-    <style>
-    .st-key-home_reset button {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        min-height: 0 !important;
-        height: 0 !important;
-    }
-    .st-key-home_reset button:hover,
-    .st-key-home_reset button:focus,
-    .st-key-home_reset button:active {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-    </style>
+    </a>
     <hr style="margin:8px 0 24px 0;border:none;border-top:1px solid #f1f5f9;">
     """, unsafe_allow_html=True)
 
@@ -453,9 +437,9 @@ if st.session_state.page == "opportunities":
         st.markdown(f"""
         <div style="display:flex;justify-content:space-between;align-items:center;
                     padding:14px 0;margin-bottom:16px;">
-          <div onclick="document.querySelector('.st-key-home_reset button').click()" style="cursor:pointer;font-size:20px;font-weight:800;color:#1d4ed8;letter-spacing:-0.5px;">
+          <a href="?home=1" style="text-decoration:none;font-size:20px;font-weight:800;color:#1d4ed8;letter-spacing:-0.5px;">
             Contract<span style="color:#1d4ed8;">Fit</span>
-          </div>
+          </a>
           <a href="/how_it_works" target="_self" style="font-size:13px;color:#64748b;text-decoration:none;">How it works →</a>
         </div>
         <div class="hero">
