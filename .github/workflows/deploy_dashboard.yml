@@ -35,11 +35,14 @@ jobs:
           context: .
           file: dashboard/Dockerfile
           push: true
-          tags: govcontractacr.azurecr.io/contractfit-dashboard:latest
+          tags: |
+            govcontractacr.azurecr.io/contractfit-dashboard:latest
+            govcontractacr.azurecr.io/contractfit-dashboard:${{ github.sha }}
 
       - name: Deploy to Azure Container App
         run: |
           az containerapp update \
             --name contractfit-dashboard \
             --resource-group govcontract-rg \
-            --image govcontractacr.azurecr.io/contractfit-dashboard:latest
+            --image govcontractacr.azurecr.io/contractfit-dashboard:${{ github.sha }} \
+            --query "properties.provisioningState" -o tsv
