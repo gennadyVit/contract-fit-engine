@@ -1,6 +1,7 @@
 import os
 import sys
 import streamlit as st
+import streamlit.components.v1 as components
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "ingestion"))
 
@@ -105,22 +106,17 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ── Nav ───────────────────────────────────────────────────────────────────────
-st.markdown("""
-<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;margin-bottom:24px;border-bottom:1px solid #f1f5f9;">
-  <div onclick="window.location.href='/'" style="cursor:pointer;font-size:20px;font-weight:800;color:#0f172a;letter-spacing:-0.5px;">
-    Contract<span style="color:#1d4ed8;">Fit</span>
+components.html("""
+<div style="display:flex;justify-content:space-between;align-items:center;
+            background:#0f172a;padding:14px 24px;border-radius:12px;margin-bottom:20px;
+            font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+  <div onclick="window.parent.location.href='/'"
+       style="cursor:pointer;font-size:19px;font-weight:800;letter-spacing:-0.3px;">
+    <span style="color:white;">Contract</span><span style="color:#60a5fa;">Fit</span>
   </div>
-  <a href="/" style="font-size:13px;color:#64748b;text-decoration:none;">← Back</a>
+  <div style="font-size:13px;color:rgba(255,255,255,0.5);">Find contracts that fit your business</div>
 </div>
-""", unsafe_allow_html=True)
-
-if st.button("", key="home_reset"):
-    st.switch_page("app.py")
-st.markdown("""
-<style>
-.st-key-home_reset { display: none !important; }
-</style>
-""", unsafe_allow_html=True)
+""", height=56)
 
 # ── Content ───────────────────────────────────────────────────────────────────
 st.markdown('<div class="section-label">Under the Hood</div>', unsafe_allow_html=True)
