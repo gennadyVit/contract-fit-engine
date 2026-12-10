@@ -414,10 +414,12 @@ def render_card(row):
 # ── Nav helper ────────────────────────────────────────────────────────────────
 def nav():
     st.markdown("""
-    <a href="?home=1" target="_top" style="text-decoration:none;display:inline-block;margin-bottom:2px;">
-      <div style="font-size:19px;font-weight:800;color:#1d4ed8;letter-spacing:-0.3px;">Contract<span style="color:#1d4ed8;">Fit</span></div>
+    <div onclick="window.top.location.href='/?home=1'" style="cursor:pointer;display:inline-block;margin-bottom:2px;">
+      <div style="font-size:19px;font-weight:800;letter-spacing:-0.3px;">
+        <span style="color:#0f172a;">Contract</span><span style="color:#1d4ed8;">Fit</span>
+      </div>
       <div style="font-size:11px;color:#94a3b8;margin-top:2px;">AI-powered federal opportunity matching</div>
-    </a>
+    </div>
     <hr style="margin:8px 0 24px 0;border:none;border-top:1px solid #f1f5f9;">
     """, unsafe_allow_html=True)
 
@@ -437,9 +439,9 @@ if st.session_state.page == "opportunities":
         st.markdown(f"""
         <div style="display:flex;justify-content:space-between;align-items:center;
                     padding:14px 0;margin-bottom:16px;">
-          <a href="?home=1" target="_top" style="text-decoration:none;font-size:20px;font-weight:800;color:#1d4ed8;letter-spacing:-0.5px;">
-            Contract<span style="color:#1d4ed8;">Fit</span>
-          </a>
+          <div onclick="window.top.location.href='/?home=1'" style="cursor:pointer;font-size:20px;font-weight:800;letter-spacing:-0.5px;">
+            <span style="color:#0f172a;">Contract</span><span style="color:#1d4ed8;">Fit</span>
+          </div>
           <a href="/how_it_works" target="_self" style="font-size:13px;color:#64748b;text-decoration:none;">How it works →</a>
         </div>
         <div class="hero">
@@ -485,9 +487,9 @@ if st.session_state.page == "opportunities":
         st.markdown("""
         <div style="display:flex;justify-content:space-between;align-items:center;
                     background:#0f172a;padding:16px 24px;border-radius:12px;margin-bottom:20px;">
-          <a href="?home=1" target="_top" style="text-decoration:none;font-size:18px;font-weight:800;color:white;letter-spacing:-0.3px;">
-            Contract<span style="color:#60a5fa;">Fit</span>
-          </a>
+          <div onclick="window.top.location.href='/?home=1'" style="cursor:pointer;font-size:18px;font-weight:800;letter-spacing:-0.3px;">
+            <span style="color:white;">Contract</span><span style="color:#60a5fa;">Fit</span>
+          </div>
           <div style="font-size:13px;color:rgba(255,255,255,0.5);">Find contracts that fit your business</div>
         </div>
         """, unsafe_allow_html=True)
