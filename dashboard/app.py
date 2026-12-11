@@ -413,17 +413,38 @@ def render_card(row):
 
 # ── Nav helper ────────────────────────────────────────────────────────────────
 def nav(subtitle="Find contracts that fit your business"):
-    components.html(f"""
-    <div style="display:flex;justify-content:space-between;align-items:center;
-                background:#0f172a;padding:14px 24px;border-radius:12px;margin-bottom:20px;
-                font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-      <div onclick="window.parent.location.href='/?home=1'"
-           style="cursor:pointer;font-size:19px;font-weight:800;letter-spacing:-0.3px;">
-        <span style="color:white;">Contract</span><span style="color:#60a5fa;">Fit</span>
-      </div>
-      <div style="font-size:13px;color:rgba(255,255,255,0.5);">{subtitle}</div>
-    </div>
-    """, height=56)
+    st.markdown(f"""
+    <style>
+    /* dark nav bar wraps the entire row */
+    div[data-testid="stHorizontalBlock"]:has(.st-key-logo_nav) {{
+        background:#0f172a;border-radius:12px;padding:4px 24px;margin-bottom:20px;
+        align-items:center;
+    }}
+    .st-key-logo_nav button {{
+        background:none!important;border:none!important;box-shadow:none!important;
+        padding:4px 0!important;min-height:0!important;
+    }}
+    .st-key-logo_nav button:hover,.st-key-logo_nav button:focus,.st-key-logo_nav button:active {{
+        background:none!important;border:none!important;box-shadow:none!important;opacity:0.8;
+    }}
+    .st-key-logo_nav button p {{
+        margin:0!important;font-size:19px!important;font-weight:800!important;
+        letter-spacing:-0.3px!important;
+        background:linear-gradient(to right,white 72%,#60a5fa 72%);
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        background-clip:text;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+    col_logo, col_sub = st.columns([1, 2])
+    with col_logo:
+        if st.button("ContractFit", key="logo_nav"):
+            st.session_state.chat_messages = []
+            st.session_state.chat_profile = None
+            st.session_state.chat_results = None
+            st.rerun()
+    with col_sub:
+        st.markdown(f'<p style="font-size:13px;color:rgba(255,255,255,0.5);margin:0;padding-top:8px;text-align:right;">{subtitle}</p>', unsafe_allow_html=True)
 
 
 
@@ -434,7 +455,7 @@ if st.session_state.page == "opportunities":
 
     # ── Hero (full before chat starts, compact after) ─────────────────────────
     if not st.session_state.chat_messages:
-        nav()
+        nav(subtitle='<a href="/how_it_works" target="_self" style="color:rgba(255,255,255,0.5);text-decoration:none;">How it works →</a>')
         try:
             active_count = f"{count_active_opportunities():,}"
         except Exception:
