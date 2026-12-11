@@ -200,7 +200,7 @@ def run_explain_fit(args: dict, profile: dict) -> str:
     """Generate RAG explanation for a specific opportunity."""
     client = get_client()
 
-    deployment = os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT", "gpt-5-mini")
+    deployment = os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT", "gpt-4o-mini")
 
     prompt = f"""You are a federal contracting advisor. Give a brief fit analysis — be specific, no generic advice.
 
@@ -237,7 +237,7 @@ def chat(messages: list, profile: dict = None, scoring_done: bool = False) -> tu
     Returns (response_text, updated_profile, scoring_results)
     """
     client = get_client()
-    deployment = os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT", "gpt-5-mini")
+    deployment = os.getenv("AZURE_OPENAI_CHAT_DEPLOYMENT", "gpt-4o-mini")
 
     system = SYSTEM_PROMPT
     if scoring_done and profile:

@@ -106,25 +106,34 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ── Nav ───────────────────────────────────────────────────────────────────────
-components.html("""
-<div style="display:flex;justify-content:space-between;align-items:center;
-            background:#0f172a;padding:14px 24px;border-radius:12px;margin-bottom:20px;
-            font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
-  <div onclick="window.parent.location.href='/'"
-       style="cursor:pointer;font-size:19px;font-weight:800;letter-spacing:-0.3px;">
+st.markdown("""
+<div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1d4ed8 100%);border-radius:12px;padding:11px 24px;margin-bottom:20px;
+            display:flex;align-items:center;justify-content:space-between;">
+  <a href="/" target="_self" style="text-decoration:none;font-size:19px;font-weight:800;letter-spacing:-0.3px;line-height:1;">
     <span style="color:white;">Contract</span><span style="color:#60a5fa;">Fit</span>
-  </div>
-  <div style="font-size:13px;color:rgba(255,255,255,0.5);">Find contracts that fit your business</div>
+  </a>
+  <span style="font-size:16px;color:rgba(255,255,255,0.7);font-weight:500;">Find contracts that fit your business</span>
 </div>
-""", height=56)
+""", unsafe_allow_html=True)
 
 # ── Content ───────────────────────────────────────────────────────────────────
 st.markdown('<div class="section-label">Under the Hood</div>', unsafe_allow_html=True)
 st.markdown('<div class="section-title">How Contract Fit Engine works</div>', unsafe_allow_html=True)
 st.markdown('<div class="section-sub">From raw SAM.gov data to a ranked, scored opportunity feed. Fully automated, weekly refresh.</div>', unsafe_allow_html=True)
 
+try:
+    from snowflake_conn import get_connection
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("USE WAREHOUSE COMPUTE_WH")
+    cur.execute("SELECT COUNT(*) FROM GOVCONTRACT.AGENTS.AGENT_DECISIONS WHERE DECIDED_AT IS NOT NULL AND RESPONSE_DEADLINE >= CURRENT_DATE")
+    opp_count = f"{cur.fetchone()[0]:,}"
+    conn.close()
+except Exception:
+    opp_count = "1,300+"
+
 s1, s2, s3 = st.columns(3)
-s1.metric("Opportunities scored", "1,387")
+s1.metric("Opportunities scored", opp_count)
 s2.metric("Scoring dimensions", "5")
 s3.metric("Pipeline refresh", "Weekly")
 

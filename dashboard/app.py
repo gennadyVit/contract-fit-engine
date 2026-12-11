@@ -414,37 +414,17 @@ def render_card(row):
 # ── Nav helper ────────────────────────────────────────────────────────────────
 def nav(subtitle="Find contracts that fit your business"):
     st.markdown(f"""
-    <style>
-    /* dark nav bar wraps the entire row */
-    div[data-testid="stHorizontalBlock"]:has(.st-key-logo_nav) {{
-        background:#0f172a;border-radius:12px;padding:4px 24px;margin-bottom:20px;
-        align-items:center;
-    }}
-    .st-key-logo_nav button {{
-        background:none!important;border:none!important;box-shadow:none!important;
-        padding:4px 0!important;min-height:0!important;
-    }}
-    .st-key-logo_nav button:hover,.st-key-logo_nav button:focus,.st-key-logo_nav button:active {{
-        background:none!important;border:none!important;box-shadow:none!important;opacity:0.8;
-    }}
-    .st-key-logo_nav button p {{
-        margin:0!important;font-size:19px!important;font-weight:800!important;
-        letter-spacing:-0.3px!important;
-        background:linear-gradient(to right,white 72%,#60a5fa 72%);
-        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-        background-clip:text;
-    }}
-    </style>
+    <div style="background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 60%,#1d4ed8 100%);border-radius:12px;padding:11px 24px;margin-bottom:20px;
+                display:flex;align-items:center;justify-content:space-between;">
+      <form action="/" method="get" style="margin:0;padding:0;display:inline;">
+        <button type="submit" style="background:none;border:none;cursor:pointer;padding:0;
+                font-size:19px;font-weight:800;letter-spacing:-0.3px;line-height:1;">
+          <span style="color:white;">Contract</span><span style="color:#60a5fa;">Fit</span>
+        </button>
+      </form>
+      <span style="font-size:16px;color:rgba(255,255,255,0.7);font-weight:500;">{subtitle}</span>
+    </div>
     """, unsafe_allow_html=True)
-    col_logo, col_sub = st.columns([1, 2])
-    with col_logo:
-        if st.button("ContractFit", key="logo_nav"):
-            st.session_state.chat_messages = []
-            st.session_state.chat_profile = None
-            st.session_state.chat_results = None
-            st.rerun()
-    with col_sub:
-        st.markdown(f'<p style="font-size:13px;color:rgba(255,255,255,0.5);margin:0;padding-top:8px;text-align:right;">{subtitle}</p>', unsafe_allow_html=True)
 
 
 
@@ -455,7 +435,7 @@ if st.session_state.page == "opportunities":
 
     # ── Hero (full before chat starts, compact after) ─────────────────────────
     if not st.session_state.chat_messages:
-        nav(subtitle='<a href="/how_it_works" target="_self" style="color:rgba(255,255,255,0.5);text-decoration:none;">How it works →</a>')
+        nav(subtitle='<a href="/how_it_works" target="_self" style="color:rgba(255,255,255,0.7);text-decoration:none;">How it works (Architecture) →</a>')
         try:
             active_count = f"{count_active_opportunities():,}"
         except Exception:
@@ -468,7 +448,9 @@ if st.session_state.page == "opportunities":
               <h1 class="hero-h1-el">Find federal contracts that fit your business</h1>
             </div>
             <div class="hero-img-el">
-              <img src="app/static/contractFit 1.webp" alt="ContractFit demo" style="width:100%;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
+              <video autoplay loop muted playsinline style="width:100%;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
+                <source src="app/static/contractFit 1.mp4" type="video/mp4">
+              </video>
             </div>
             <p class="hero-p-el">Government contracting, made accessible. Discover how your skills, experience and capabilities match government demand and get a personalized pathway to winning government contracts.</p>
             <div class="stat-row hero-stats-el">
@@ -487,18 +469,29 @@ if st.session_state.page == "opportunities":
             ("🔒 Cybersecurity", "8(a) · 541512 · $500K–$50M", "8(a) cybersecurity firm with SECRET clearance offering network security and PKI support."),
             ("🏗️ Construction", "SBA · 236220 · $500K–$15M", "SBA general contractor focused on federal facility renovation in the Southeast."),
         ]
-        cards_html = "".join([
-            f"""<div class="example-card" style="border:1px solid #e2e8f0;border-radius:10px;padding:16px;background:#f8fafc;min-height:130px;">
-            <div style="font-weight:600;font-size:13px;margin-bottom:4px;">{t}</div>
-            <div style="font-size:11px;color:#64748b;margin-bottom:8px;">{m}</div>
-            <div style="font-size:12px;color:#374151;line-height:1.4;">{d}</div>
-            </div>"""
-            for t, m, d in examples
-        ])
-        st.markdown(
-            f'<div class="example-cards-row" style="display:flex;gap:12px;">{cards_html}</div>',
-            unsafe_allow_html=True,
-        )
+        st.markdown("""<style>
+        .st-key-example_0 button,.st-key-example_1 button,
+        .st-key-example_2 button,.st-key-example_3 button {
+            background:#f8fafc!important;border:1px solid #e2e8f0!important;
+            border-radius:10px!important;padding:16px!important;width:100%!important;
+            min-height:130px!important;text-align:left!important;
+            white-space:pre-wrap!important;cursor:pointer!important;
+        }
+        .st-key-example_0 button:hover,.st-key-example_1 button:hover,
+        .st-key-example_2 button:hover,.st-key-example_3 button:hover {
+            border-color:#60a5fa!important;background:#eff6ff!important;
+        }
+        .st-key-example_0 button p,.st-key-example_1 button p,
+        .st-key-example_2 button p,.st-key-example_3 button p {
+            font-size:12px!important;text-align:left!important;
+            white-space:pre-wrap!important;color:#374151!important;
+        }
+        </style>""", unsafe_allow_html=True)
+        ecols = st.columns(4)
+        for i, (t, m, d) in enumerate(examples):
+            with ecols[i]:
+                if st.button(f"{t}\n{m}\n\n{d}", key=f"example_{i}", use_container_width=True):
+                    st.session_state.pending_input = f"{t} | {m}. {d}"
         st.markdown("<br>", unsafe_allow_html=True)
     else:
         nav()
@@ -581,6 +574,22 @@ if st.session_state.page == "opportunities":
     # ── Chat input (always visible until results shown) ───────────────────────
     scoring_done = st.session_state.chat_results is not None
     placeholder = "Ask a follow-up question about scoring, results, or data…" if scoring_done else "Describe your company — industry, certifications, contract size, past agencies…"
+
+    inject_text = st.session_state.pop("pending_input", None)
+    if inject_text:
+        import streamlit.components.v1 as components
+        components.html(f"""<script>
+        (function inject() {{
+            var ta = window.parent.document.querySelector('[data-testid="stChatInputTextArea"]');
+            if (ta) {{
+                var setter = Object.getOwnPropertyDescriptor(window.parent.HTMLTextAreaElement.prototype, 'value').set;
+                setter.call(ta, {repr(inject_text)});
+                ta.dispatchEvent(new Event('input', {{ bubbles: true }}));
+                ta.focus();
+            }} else {{ setTimeout(inject, 100); }}
+        }})();
+        </script>""", height=0)
+
     user_input = st.chat_input(placeholder)
     if user_input:
         st.session_state.chat_messages.append({"role": "user", "content": user_input})
