@@ -230,21 +230,8 @@ with c2:
     """)
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("**Hard gates** cap scores for eligibility mismatches:")
-    st.markdown("""
-    - Set-aside mismatch → max score **40**
-    - Clearance required → max score **50**
-    - Contract 10× above max → max score **65**
-    """)
-
-    st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("**Decision thresholds**")
     st.markdown("🟢 **PURSUE** — score ≥ 70  \n🟡 **WATCH** — score 50–69  \n🔴 **NO BID** — score < 50")
-
-    st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("**Roadmap: ML-based scoring**")
-    st.markdown("Current rule-based weights will be replaced by an ML classifier trained on USASpending.gov award outcomes and user bid results.")
-    st.markdown('<span class="tech-pill">XGBoost</span><span class="tech-pill">Feature store in Snowflake</span><span class="tech-pill">USASpending.gov</span>', unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown('[View full scoring methodology →](https://gennadyvit.github.io/contract-fit-engine/scoring-model.html)')
