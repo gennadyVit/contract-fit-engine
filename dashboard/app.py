@@ -449,7 +449,7 @@ if st.session_state.page == "opportunities":
             </div>
             <div class="hero-img-el">
               <video autoplay loop muted playsinline style="width:100%;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
-                <source src="app/static/contractFit 1.mp4" type="video/mp4">
+                <source src="app/static/contractfit-demo.mp4" type="video/mp4">
               </video>
             </div>
             <p class="hero-p-el">Government contracting, made accessible. Discover how your skills, experience and capabilities match government demand and get a personalized pathway to winning government contracts.</p>
