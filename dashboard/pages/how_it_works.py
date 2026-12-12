@@ -148,42 +148,42 @@ with c1:
       <div class="step-num">1</div>
       <div class="step-content">
         <h4>Ingest from SAM.gov</h4>
-        <p>Apache Airflow pulls active federal contract opportunities weekly from the SAM.gov public API. Raw data lands in Snowflake.</p>
+        <p>Apache Airflow DAG runs weekly and pulls active federal contract opportunities via the SAM.gov public REST API. Filters to Solicitation, Presolicitation, Sources Sought, and Combined Synopsis types with an open response deadline. Raw JSON lands in Snowflake table <code>RAW.STG_SAM_OPPORTUNITIES</code>.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">2</div>
       <div class="step-content">
         <h4>Model with dbt</h4>
-        <p>dbt transforms raw opportunity data into clean, analytics-ready models — opportunities, agencies, NAICS categories, and scoring features.</p>
+        <p>dbt builds three layers in Snowflake: <strong>dim_agency</strong> (agency/sub-agency lookup), <strong>dim_naics</strong> (NAICS code descriptions), <strong>fct_opportunities</strong> (cleaned, deduplicated opportunities joined to agencies, filtered to active only). A final incremental mart — <strong>mart_opportunity_features</strong> — denormalizes everything into one scoring-ready row per opportunity, pre-joining NAICS-level market stats from USASpending.gov historical awards: median award amount, small business win rate, vendor count, contract length distribution.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">3</div>
       <div class="step-content">
         <h4>Embed with Azure OpenAI</h4>
-        <p>Each opportunity description is converted into a 1,536-dimension vector embedding using Azure OpenAI's text-embedding-3-small model.</p>
+        <p>Each opportunity's title + description is sent to Azure OpenAI <strong>text-embedding-3-small</strong> (1,536 dimensions). The resulting vector is stored in the <code>EMBEDDING</code> column of <code>mart_opportunity_features</code> in Snowflake as a VARIANT. At scoring time, the user's company profile is embedded with the same model and cosine similarity is computed in-memory.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">4</div>
       <div class="step-content">
-        <h4>Score for fit</h4>
-        <p>A conversational AI agent extracts your company profile from natural language, then a weighted scoring engine computes a FIT_SCORE (0–100) across 5 dimensions.</p>
+        <h4>Index for search</h4>
+        <p>Azure AI Search indexes all opportunities with their embeddings and structured fields (NAICS, agency, set-aside, deadline), enabling hybrid keyword + vector search across the full dataset for follow-up queries after scoring.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">5</div>
       <div class="step-content">
-        <h4>Index for search</h4>
-        <p>Azure AI Search indexes all opportunities with their embeddings, enabling hybrid keyword + vector search across the full dataset.</p>
+        <h4>Score for fit</h4>
+        <p>When a user describes their company, <strong>GPT-4o</strong> extracts structured profile fields (NAICS codes, set-aside eligibility, contract size range, keywords, past agencies). A Python scoring engine then computes a <strong>FIT_SCORE (0–100)</strong> for every active opportunity using 5 weighted components. Hard gates cap the score for eligibility mismatches (e.g. wrong set-aside → max 40, clearance required → max 50). Results are classified as PURSUE / WATCH / NO BID.</p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">6</div>
       <div class="step-content">
         <h4>Surface in dashboard</h4>
-        <p>Streamlit dashboard shows the ranked opportunity feed, semantic search, analytics, and AI-generated fit explanations.</p>
+        <p>Streamlit dashboard shows the ranked opportunity feed filtered by decision and minimum score. Each result links to SAM.gov and can generate a GPT-4o fit explanation — why this opportunity matches the company profile, what to watch out for, and one recommended next step.</p>
       </div>
     </div>
     """, unsafe_allow_html=True)
