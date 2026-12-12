@@ -46,12 +46,14 @@ st.markdown("""
   }
   .tech-category { font-size: 12px; font-weight: 700; color: #94a3b8; letter-spacing: 1px; text-transform: uppercase; margin: 20px 0 8px 0; }
 
-  .step {
+  .pipeline-card {
     display: flex;
-    align-items: flex-start;
-    gap: 20px;
-    margin-bottom: 28px;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid #e2e8f0;
   }
+  .pipeline-card:last-child { border-bottom: none; }
   .step-num {
     min-width: 36px;
     height: 36px;
@@ -63,9 +65,13 @@ st.markdown("""
     justify-content: center;
     font-weight: 700;
     font-size: 15px;
+    flex-shrink: 0;
   }
-  .step-content h4 { margin: 0 0 4px 0; font-size: 15px; color: #0f172a; }
-  .step-content p  { margin: 0; font-size: 14px; color: #64748b; line-height: 1.5; }
+  .step-body { flex: 1; min-width: 0; }
+  .step-body h4 { margin: 0 0 3px 0; font-size: 15px; font-weight: 700; color: #0f172a; }
+  .step-body p  { margin: 0; font-size: 13px; color: #64748b; line-height: 1.4; }
+  .step-icon { display:flex; gap:8px; align-items:center; flex-shrink:0; }
+  .step-icon img { width:28px; height:28px; object-fit:contain; }
 
   .section-label {
     font-size: 11px;
@@ -144,46 +150,69 @@ c1, c2 = st.columns([1, 1])
 with c1:
     st.markdown("#### Pipeline")
     st.markdown("""
-    <div class="step">
-      <div class="step-num">1</div>
-      <div class="step-content">
-        <h4>Ingest from SAM.gov</h4>
-        <p>Apache Airflow DAG runs weekly and pulls active federal contract opportunities via the SAM.gov public REST API. Filters to Solicitation, Presolicitation, Sources Sought, and Combined Synopsis types with an open response deadline. Raw JSON lands in Snowflake table <code>RAW.STG_SAM_OPPORTUNITIES</code>.</p>
+    <div style="border:1px solid #e2e8f0;border-radius:12px;padding:0 20px;background:#fff;">
+      <div class="pipeline-card">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Ingest from SAM.gov</h4>
+          <p>Apache Airflow pulls Solicitation, Presolicitation, Sources Sought, and Combined Synopsis opportunities weekly via the SAM.gov REST API. Raw JSON lands in Snowflake <code>RAW.STG_SAM_OPPORTUNITIES</code>.</p>
+        </div>
+        <div class="step-icon">
+          <img src="app/static/logos/airflow.png" title="Apache Airflow"/>
+          <img src="app/static/logos/snowflake.svg" title="Snowflake"/>
+        </div>
       </div>
-    </div>
-    <div class="step">
-      <div class="step-num">2</div>
-      <div class="step-content">
-        <h4>Model with dbt</h4>
-        <p>dbt builds three layers in Snowflake: <strong>dim_agency</strong> (agency/sub-agency lookup), <strong>dim_naics</strong> (NAICS code descriptions), <strong>fct_opportunities</strong> (cleaned, deduplicated opportunities joined to agencies, filtered to active only). A final incremental mart — <strong>mart_opportunity_features</strong> — denormalizes everything into one scoring-ready row per opportunity, pre-joining NAICS-level market stats from USASpending.gov historical awards: median award amount, small business win rate, vendor count, contract length distribution.</p>
+      <div class="pipeline-card">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Model with dbt</h4>
+          <p>dbt builds <strong>dim_agency</strong>, <strong>dim_naics</strong>, <strong>fct_opportunities</strong>, and an incremental mart (<strong>mart_opportunity_features</strong>) that pre-joins NAICS-level market stats from USASpending.gov — median award, small biz win rate, vendor count.</p>
+        </div>
+        <div class="step-icon">
+          <img src="app/static/logos/dbt.svg" title="dbt"/>
+          <img src="app/static/logos/snowflake.svg" title="Snowflake"/>
+        </div>
       </div>
-    </div>
-    <div class="step">
-      <div class="step-num">3</div>
-      <div class="step-content">
-        <h4>Embed with Azure OpenAI</h4>
-        <p>Each opportunity's title + description is sent to Azure OpenAI <strong>text-embedding-3-small</strong> (1,536 dimensions). The resulting vector is stored in the <code>EMBEDDING</code> column of <code>mart_opportunity_features</code> in Snowflake as a VARIANT. At scoring time, the user's company profile is embedded with the same model and cosine similarity is computed in-memory.</p>
+      <div class="pipeline-card">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Embed with Azure OpenAI</h4>
+          <p>Each opportunity title + description is vectorized using <strong>text-embedding-3-small</strong> (1,536 dimensions) and stored in Snowflake. At score time, the user's company profile is embedded with the same model for cosine similarity.</p>
+        </div>
+        <div class="step-icon">
+          <img src="app/static/logos/azure_cognitive.svg" title="Azure OpenAI"/>
+        </div>
       </div>
-    </div>
-    <div class="step">
-      <div class="step-num">4</div>
-      <div class="step-content">
-        <h4>Index for search</h4>
-        <p>Azure AI Search indexes all opportunities with their embeddings and structured fields (NAICS, agency, set-aside, deadline), enabling hybrid keyword + vector search across the full dataset for follow-up queries after scoring.</p>
+      <div class="pipeline-card">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Index for search</h4>
+          <p>Azure AI Search indexes all opportunities with their embeddings and structured fields (NAICS, agency, set-aside, deadline), enabling hybrid keyword + vector search across the full dataset.</p>
+        </div>
+        <div class="step-icon">
+          <img src="app/static/logos/azuresearch.svg" title="Azure AI Search"/>
+        </div>
       </div>
-    </div>
-    <div class="step">
-      <div class="step-num">5</div>
-      <div class="step-content">
-        <h4>Score for fit</h4>
-        <p>When a user describes their company, <strong>GPT-4o</strong> extracts structured profile fields (NAICS codes, set-aside eligibility, contract size range, keywords, past agencies). A Python scoring engine then computes a <strong>FIT_SCORE (0–100)</strong> for every active opportunity using 5 weighted components. Hard gates cap the score for eligibility mismatches (e.g. wrong set-aside → max 40, clearance required → max 50). Results are classified as PURSUE / WATCH / NO BID.</p>
+      <div class="pipeline-card">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Score for fit</h4>
+          <p><strong>GPT-4o</strong> extracts your company profile from natural language. A Python engine computes <strong>FIT_SCORE (0–100)</strong> across 5 weighted dimensions with hard eligibility gates. Results are classified as PURSUE / WATCH / NO BID.</p>
+        </div>
+        <div class="step-icon">
+          <img src="app/static/logos/azure_cognitive.svg" title="Azure OpenAI"/>
+          <img src="app/static/logos/python.svg" title="Python"/>
+        </div>
       </div>
-    </div>
-    <div class="step">
-      <div class="step-num">6</div>
-      <div class="step-content">
-        <h4>Surface in dashboard</h4>
-        <p>Streamlit dashboard shows the ranked opportunity feed filtered by decision and minimum score. Each result links to SAM.gov and can generate a GPT-4o fit explanation — why this opportunity matches the company profile, what to watch out for, and one recommended next step.</p>
+      <div class="pipeline-card">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Present in Streamlit</h4>
+          <p>Streamlit displays ranked opportunities filtered by decision and score. Each result links to SAM.gov and can generate a <strong>GPT-4o</strong> fit explanation with risks and a recommended next step.</p>
+        </div>
+        <div class="step-icon">
+          <img src="app/static/logos/streamlit.svg" title="Streamlit"/>
+        </div>
       </div>
     </div>
     """, unsafe_allow_html=True)

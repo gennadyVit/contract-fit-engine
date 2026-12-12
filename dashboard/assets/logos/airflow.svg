@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <!-- Apache Airflow official multicolor pinwheel logo -->
+  <!-- Top-left blade: red -->
+  <path d="M500 500 L500 100 Q500 0 400 50 L100 250 Q0 300 50 400 L200 480 Z" fill="#E43921"/>
+  <!-- Top-right blade: teal/blue -->
+  <path d="M500 500 L900 500 Q1000 500 950 400 L750 100 Q700 0 600 50 L520 200 Z" fill="#00A3E0"/>
+  <!-- Bottom-right blade: green -->
+  <path d="M500 500 L500 900 Q500 1000 600 950 L900 750 Q1000 700 950 600 L800 520 Z" fill="#00C566"/>
+  <!-- Bottom-left blade: dark blue -->
+  <path d="M500 500 L100 500 Q0 500 50 600 L250 900 Q300 1000 400 950 L480 800 Z" fill="#1A56DB"/>
+</svg>
