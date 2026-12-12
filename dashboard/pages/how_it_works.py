@@ -159,7 +159,7 @@ with c1:
         </div>
         <div class="step-icon">
           <img src="app/static/logos/airflow.png" title="Apache Airflow"/>
-          <img src="app/static/logos/snowflake.svg" title="Snowflake"/>
+          <img src="app/static/logos/snowflake.png" title="Snowflake"/>
         </div>
       </div>
       <div class="pipeline-card">
@@ -169,8 +169,8 @@ with c1:
           <p>dbt builds <strong>dim_agency</strong>, <strong>dim_naics</strong>, <strong>fct_opportunities</strong>, and an incremental mart (<strong>mart_opportunity_features</strong>) that pre-joins NAICS-level market stats from USASpending.gov — median award, small biz win rate, vendor count.</p>
         </div>
         <div class="step-icon">
-          <img src="app/static/logos/dbt.svg" title="dbt"/>
-          <img src="app/static/logos/snowflake.svg" title="Snowflake"/>
+          <img src="app/static/logos/dbt.png" title="dbt"/>
+          <img src="app/static/logos/snowflake.png" title="Snowflake"/>
         </div>
       </div>
       <div class="pipeline-card">
@@ -180,7 +180,7 @@ with c1:
           <p>Each opportunity title + description is vectorized using <strong>text-embedding-3-small</strong> (1,536 dimensions) and stored in Snowflake. At score time, the user's company profile is embedded with the same model for cosine similarity.</p>
         </div>
         <div class="step-icon">
-          <img src="app/static/logos/azure_cognitive.svg" title="Azure OpenAI"/>
+          <img src="app/static/logos/azure_cognitive.png" title="Azure OpenAI"/>
         </div>
       </div>
       <div class="pipeline-card">
@@ -190,7 +190,7 @@ with c1:
           <p>Azure AI Search indexes all opportunities with their embeddings and structured fields (NAICS, agency, set-aside, deadline), enabling hybrid keyword + vector search across the full dataset.</p>
         </div>
         <div class="step-icon">
-          <img src="app/static/logos/azuresearch.svg" title="Azure AI Search"/>
+          <img src="app/static/logos/azuresearch.png" title="Azure AI Search"/>
         </div>
       </div>
       <div class="pipeline-card">
@@ -200,8 +200,8 @@ with c1:
           <p><strong>GPT-4o</strong> extracts your company profile from natural language. A Python engine computes <strong>FIT_SCORE (0–100)</strong> across 5 weighted dimensions with hard eligibility gates. Results are classified as PURSUE / WATCH / NO BID.</p>
         </div>
         <div class="step-icon">
-          <img src="app/static/logos/azure_cognitive.svg" title="Azure OpenAI"/>
-          <img src="app/static/logos/python.svg" title="Python"/>
+          <img src="app/static/logos/azure_cognitive.png" title="Azure OpenAI"/>
+          <img src="app/static/logos/python.png" title="Python"/>
         </div>
       </div>
       <div class="pipeline-card">
@@ -211,7 +211,7 @@ with c1:
           <p>Streamlit displays ranked opportunities filtered by decision and score. Each result links to SAM.gov and can generate a <strong>GPT-4o</strong> fit explanation with risks and a recommended next step.</p>
         </div>
         <div class="step-icon">
-          <img src="app/static/logos/streamlit.svg" title="Streamlit"/>
+          <img src="app/static/logos/streamlit.png" title="Streamlit"/>
         </div>
       </div>
     </div>
