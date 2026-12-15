@@ -448,7 +448,7 @@ if st.session_state.page == "opportunities":
               <h1 class="hero-h1-el">Find federal contracts that fit your business</h1>
             </div>
             <div class="hero-img-el">
-              <video autoplay loop muted playsinline style="width:100%;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
+              <video autoplay loop muted playsinline preload="auto" poster="app/static/video-poster.jpg" style="width:100%;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.4);">
                 <source src="app/static/contractfit-demo.mp4" type="video/mp4">
               </video>
             </div>
